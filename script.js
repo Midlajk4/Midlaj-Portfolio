@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initSoundToggle();
   initCvModal();
+  initProjectModal();
   initCopyButtons();
   initContactSystem();
   initInteractiveCards();
@@ -358,11 +359,10 @@ function initCopyButtons() {
 }
 
 /* ==========================================================================
-   7. CONTACT FORM & WHATSAPP DISPATCH
+   7. CONTACT FORM (EMAIL DISPATCH)
    ========================================================================== */
 function initContactSystem() {
   const contactForm = document.getElementById('contactForm');
-  const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
   const formFeedback = document.getElementById('formFeedback');
 
   function getFormValues() {
@@ -371,36 +371,6 @@ function initContactSystem() {
     const subject = document.getElementById('userSubject')?.value.trim() || '';
     const message = document.getElementById('userMessage')?.value.trim() || '';
     return { name, email, subject, message };
-  }
-
-  // Send via WhatsApp
-  if (sendWhatsAppBtn) {
-    sendWhatsAppBtn.addEventListener('click', () => {
-      const { name, email, subject, message } = getFormValues();
-
-      if (!name || !message) {
-        if (formFeedback) {
-          formFeedback.className = 'form-feedback error';
-          formFeedback.textContent = 'Please enter your Name and Message before sending via WhatsApp.';
-          formFeedback.classList.remove('hidden');
-        }
-        showToast('Please enter your Name and Message');
-        return;
-      }
-
-      const formattedText = `Hello Muhammed Midlaj,\n\nI am contacting you from your portfolio website.\n\n*Name:* ${name}\n*Email:* ${email || 'Not provided'}\n*Subject:* ${subject || 'Game Developer Inquiry'}\n\n*Message:*\n${message}`;
-      const waUrl = `https://wa.me/919744525332?text=${encodeURIComponent(formattedText)}`;
-
-      playUiSound('success');
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      showToast('Opening WhatsApp chat...');
-
-      if (formFeedback) {
-        formFeedback.className = 'form-feedback success';
-        formFeedback.textContent = 'Opening WhatsApp with your pre-filled message...';
-        formFeedback.classList.remove('hidden');
-      }
-    });
   }
 
   // Submit via Email
@@ -415,6 +385,7 @@ function initContactSystem() {
           formFeedback.textContent = 'Please complete all required fields.';
           formFeedback.classList.remove('hidden');
         }
+        showToast('Please fill out all fields');
         return;
       }
 
@@ -442,7 +413,7 @@ function initContactSystem() {
    8. INTERACTIVE CARDS & HOVER TILT
    ========================================================================== */
 function initInteractiveCards() {
-  const cards = document.querySelectorAll('.project-card, .skill-category-card, .dev-profile-card');
+  const cards = document.querySelectorAll('.project-card, .skill-category-card');
 
   cards.forEach(card => {
     card.addEventListener('mousemove', (e) => {
@@ -462,5 +433,242 @@ function initInteractiveCards() {
     card.addEventListener('mouseleave', () => {
       card.style.transform = '';
     });
+  });
+}
+
+/* ==========================================================================
+   9. PROJECT DETAILS POPUP MODAL
+   ========================================================================== */
+function initProjectModal() {
+  const projectCards = document.querySelectorAll('.project-card[data-project-id]');
+  const modal = document.getElementById('projectModal');
+  const closeBtn = document.getElementById('closeProjectModalBtn');
+  const badgeEl = document.getElementById('projectModalBadge');
+  const titleEl = document.getElementById('projectModalTitle');
+  const mediaEl = document.getElementById('projectModalMedia');
+  const tagsEl = document.getElementById('projectModalTags');
+  const descEl = document.getElementById('projectModalDesc');
+  const featuresHeadingEl = document.getElementById('projectModalFeaturesHeading');
+  const bulletsEl = document.getElementById('projectModalBullets');
+  const actionsEl = document.getElementById('projectModalActions');
+
+  if (!modal) return;
+
+  const projectsData = {
+    'shark-drift': {
+      title: 'Shark Drift',
+      platform: 'Unity (Windows)',
+      tags: ['Unity 2D', 'C#', 'Windows', 'Gameplay', 'Environment Design'],
+      mediaType: 'image',
+      mediaSrc: 'images/shark-drift.jpg',
+      mediaAlt: 'Shark Drift - Unity Game by Muhammed Midlaj',
+      overview: 'Developed an underwater shark game environment using Unity, focusing on shark movement and gameplay elements. Created an underwater scene with rocks, coral, plants, bubbles, and other visual elements to provide an immersive game experience.',
+      featuresHeading: 'Key Highlights & Features',
+      bullets: [
+        'Developed an underwater shark game environment using Unity, focusing on shark movement and gameplay elements.',
+        'Created an underwater environment with rocks, coral, plants, bubbles, and other visual elements to provide an immersive game experience.'
+      ],
+      youtube: 'https://youtu.be/4uXeLU1Eif4',
+      playUrl: null,
+      playLabel: null
+    },
+    'borrowed-time': {
+      title: 'Borrowed Time',
+      platform: 'Unity (Windows) • Team Project',
+      tags: ['Unity 2D', 'C#', 'UI Developer', 'UI Designer', 'Team Project'],
+      mediaType: 'gradient-borrowed',
+      mediaIcon: '⏳',
+      mediaAlt: 'Borrowed Time - Team Project',
+      overview: 'Borrowed Time is a 2D platformer developed by a four-member team based on the theme "Everything is Temporary."',
+      featuresHeading: 'My Contribution',
+      bullets: [
+        'Designed and implemented the complete game UI in Unity.',
+        'Created UI screens for the Main Menu, Tutorial, Pause Menu, Game Over, and Level Completion.',
+        'Implemented UI elements for gameplay information such as lives, keys, and game status.',
+        'Worked with the team to integrate the UI into the overall game flow and ensure consistent navigation between different screens.',
+        'Collaborated with the team leader and other members to integrate the UI with the final game build.'
+      ],
+      youtube: 'https://youtu.be/F9IgllWsBJ0',
+      playUrl: 'https://abhijith-ta.itch.io/borrowed-time',
+      playLabel: 'Play Game (itch.io)'
+    },
+    'leaf-falls': {
+      title: 'Leaf Falls',
+      platform: 'Unity (Windows)',
+      tags: ['Unity 2D', 'C#', 'Windows', 'Physics & Gliding', 'Environment Design'],
+      mediaType: 'image',
+      mediaSrc: 'images/leaf-falls.jpg',
+      mediaAlt: 'Leaf Falls - Unity Game by Muhammed Midlaj',
+      overview: 'Developed an atmospheric 2D autumn game in Unity, focusing on fluid leaf drifting mechanics, gravity dynamics, and aerodynamic gliding physics.',
+      featuresHeading: 'Key Highlights & Features',
+      bullets: [
+        'Developed an atmospheric 2D autumn game in Unity, focusing on fluid leaf drifting mechanics, gravity dynamics, and aerodynamic gliding physics.',
+        'Designed an autumn forest visual environment with cliffs, foliage, falling leaf particle effects, and terrain obstacles.',
+        'Engineered responsive physics controls, collision handling, and obstacle navigation for an engaging and relaxing gameplay experience.'
+      ],
+      youtube: 'https://youtu.be/PxahGotcpzQ',
+      playUrl: null,
+      playLabel: null
+    },
+    'pumpkin-survival': {
+      title: 'Pumpkin Survival',
+      platform: 'Unity (Windows)',
+      tags: ['Unity 2D', 'C#', 'Windows', 'Survival Action', 'Gameplay Systems'],
+      mediaType: 'image',
+      mediaSrc: 'images/pumpkin-survival.jpg',
+      mediaAlt: 'Pumpkin Survival - Unity Game by Muhammed Midlaj',
+      overview: 'Developed an intense 2-minute survival challenge game in Unity, featuring a real-time survival countdown timer and dynamic scoring system.',
+      featuresHeading: 'Key Highlights & Features',
+      bullets: [
+        'Developed an intense 2-minute survival challenge game in Unity, featuring a real-time survival countdown timer and dynamic scoring system.',
+        'Programmed core gameplay and combat mechanics including ghost enemy AI, roaming fire hazards, and an interactive player health and damage system.',
+        'Implemented clear Win and Game Over conditions alongside structured UI flow with Main Menu, Pause Menu, and Audio/Settings screens.'
+      ],
+      youtube: 'https://youtu.be/8fc96uk7Yrs',
+      playUrl: null,
+      playLabel: null
+    },
+    'jump-quest': {
+      title: 'Jump Quest',
+      platform: 'Unity (Windows)',
+      tags: ['Unity 2D', 'C#', 'Windows', '2D Platformer', 'Gameplay Systems'],
+      mediaType: 'image',
+      mediaSrc: 'images/jump-quest.jpg',
+      mediaAlt: 'Jump Quest - Unity Game by Muhammed Midlaj',
+      overview: 'Developed a vibrant 2D platform-based game in Unity, featuring responsive platform jumping, fluid movement, and obstacle navigation.',
+      featuresHeading: 'Key Highlights & Features',
+      bullets: [
+        'Developed a vibrant 2D platform-based game in Unity, featuring responsive platform jumping, fluid movement, and obstacle navigation.',
+        'Implemented dynamic mechanics including hazard avoidance, active enemy interactions, and collectible coin collection systems.',
+        'Engineered goal-oriented progression with an interactive finish-line and level completion system.'
+      ],
+      youtube: 'https://youtu.be/9GHSBbBgF8U',
+      playUrl: null,
+      playLabel: null
+    }
+  };
+
+  function openProject(projectId) {
+    const data = projectsData[projectId];
+    if (!data) return;
+
+    // Title & Badge
+    if (titleEl) titleEl.textContent = data.title;
+    if (badgeEl) badgeEl.textContent = data.platform;
+
+    // Media
+    if (mediaEl) {
+      if (data.mediaType === 'image') {
+        mediaEl.className = 'project-modal-media-wrapper';
+        mediaEl.innerHTML = `<img src="${data.mediaSrc}" alt="${data.mediaAlt}" loading="lazy">`;
+      } else {
+        mediaEl.className = 'project-modal-media-wrapper media-gradient-borrowed';
+        mediaEl.innerHTML = `<div class="project-icon-large" style="font-size: 4.5rem;">${data.mediaIcon || '⏳'}</div>`;
+      }
+    }
+
+    // Tags
+    if (tagsEl) {
+      tagsEl.innerHTML = (data.tags || []).map(t => `<span>${t}</span>`).join('');
+    }
+
+    // Overview
+    if (descEl) {
+      descEl.textContent = data.overview;
+    }
+
+    // Features Heading & Bullets
+    if (featuresHeadingEl) {
+      featuresHeadingEl.textContent = data.featuresHeading || 'Key Highlights & Features';
+    }
+    if (bulletsEl) {
+      bulletsEl.innerHTML = (data.bullets || []).map(b => `<li>${b}</li>`).join('');
+    }
+
+    // Actions
+    if (actionsEl) {
+      let actionsHtml = '';
+
+      if (data.youtube) {
+        actionsHtml += `
+          <a href="${data.youtube}" target="_blank" rel="noopener noreferrer" class="btn btn-youtube" title="Watch ${data.title} Gameplay Video">
+            <svg class="icon icon-youtube" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>Watch Gameplay Video</span>
+            <svg class="icon icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        `;
+      }
+
+      if (data.playUrl) {
+        actionsHtml += `
+          <a href="${data.playUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-itch" title="Play ${data.title}">
+            <svg class="icon icon-gamepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              <line x1="6" y1="12" x2="10" y2="12"></line>
+              <line x1="8" y1="10" x2="8" y2="14"></line>
+              <line x1="15" y1="11" x2="15.01" y2="11"></line>
+              <line x1="18" y1="13" x2="18.01" y2="13"></line>
+            </svg>
+            <span>${data.playLabel || 'Play Game'}</span>
+            <svg class="icon icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        `;
+      }
+
+      actionsEl.innerHTML = actionsHtml;
+    }
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    playUiSound('modal');
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    playUiSound('click');
+  }
+
+  projectCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const projId = card.getAttribute('data-project-id');
+      openProject(projId);
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const projId = card.getAttribute('data-project-id');
+        openProject(projId);
+      }
+    });
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeModal);
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      closeModal();
+    }
   });
 }
